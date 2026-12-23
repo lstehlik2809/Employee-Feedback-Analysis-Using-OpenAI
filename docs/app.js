@@ -4,6 +4,7 @@ const { rows, summary } = feedbackData;
 const categories = Object.keys(summary).sort();
 const tones = ['Negative','Positive','Mixed','Neutral'];
 const colors = Object.fromEntries(tones.map(t => [t,getComputedStyle(document.documentElement).getPropertyValue('--'+t)]));
+const mentions = n => n+' mention'+(n===1?'':'s');
 const pct = n => +(n*100).toFixed(1)+'%';
 const category = $('#category');
 const sort = $('#sort');
@@ -35,7 +36,7 @@ function bars() {
     b.dataset.category = c;
     b.setAttribute('aria-pressed',c===category.value);
     const stats = summary[c];
-    b.title = [c,stats.total+' mentions',...tones.map(t=>t+' '+stats[t].count+' ('+pct(stats[t].share)+')')].join(' · ');
+    b.title = [c,mentions(stats.total),...tones.map(t=>t+' '+stats[t].count+' ('+pct(stats[t].share)+')')].join(' · ');
     b.setAttribute('aria-label',b.title);
     element('span',b,c);
     const track = element('span',b);
@@ -84,7 +85,7 @@ function applyTone() {
     b.onclick=()=>{filter=filter===t?'':t;applyTone();$('#breakdown').children[tones.indexOf(t)].focus({preventScroll:true});};
   }
   visible=points.filter(r=>!filter||r.sentiment===filter);
-  $('#shown').textContent=visible.length+' of '+points.length+' mentions';
+  $('#shown').textContent=visible.length+' of '+mentions(points.length);
   $('#back').disabled=$('#next').disabled=visible.length===1;
   selectPoint(visible[0]);
   draw();
@@ -263,7 +264,7 @@ function renderTable(){
   const limit=Number($('#limit').value);
   const offset=page*limit;
   const current=results.slice(offset,offset+limit);
-  $('#count').textContent=current.length?(offset+1)+'–'+(offset+current.length)+' of '+results.length+' mentions':'No matching mentions. Try clearing filters.';
+  $('#count').textContent=current.length?(offset+1)+'–'+(offset+current.length)+' of '+mentions(results.length):'No matching mentions. Try clearing filters.';
   $('#prev').disabled=$('#prev2').disabled=!page;
   $('#forward').disabled=$('#forward2').disabled=offset+limit>=results.length;
   $('tbody').replaceChildren();
@@ -305,11 +306,11 @@ $('#copy').onclick=async()=>{
   const text=[Object.values(fields),...data.map(r=>keys.map(k=>r[k].replace(/[\r\n\t]+/g,' ').replace(/^(?=\s*[=+@-])/,"'")))].map(a=>a.join('\t')).join('\n');
   try {
     await navigator.clipboard.writeText(text);
-    $('#message').textContent='Copied '+data.length+' rows.';
+    $('#message').textContent='Copied '+data.length+(data.length===1?' row.':' rows.');
   } catch {
     const area=element('textarea',document.body);
     area.value=text;area.select();
-    if(document.execCommand('copy')){area.remove();$('#message').textContent='Copied '+data.length+' rows.';}
+    if(document.execCommand('copy')){area.remove();$('#message').textContent='Copied '+data.length+(data.length===1?' row.':' rows.');}
     else $('#message').textContent='Copy the selected text below.';
   }
   $('#selected').textContent=$('#message').textContent;
