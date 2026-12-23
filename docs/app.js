@@ -59,6 +59,7 @@ sort.onchange=bars;
 
 // Keep the coordinates fixed within each category when filtering sentiment.
 const map = $('#map'), viewport = $('#viewport');
+let anchor;
 let pinned=false, drag=null;
 let points, visible, chosen, zoom, filter, bounds;
 function changeCategory() {
@@ -118,6 +119,7 @@ function step(n){
 $('#back').onclick=()=>step(-1);
 $('#next').onclick=()=>step(1);
 function center(){
+  anchor=null;
   const ring=$('#ring');
   if(!ring)return;
   viewport.scrollTo(ring.cx.baseVal.value-viewport.clientWidth/2,ring.cy.baseVal.value-viewport.clientHeight/2);
@@ -133,7 +135,9 @@ const measure=document.createElement('canvas').getContext('2d');
 measure.font='bold 12px Arial';
 function draw() {
   if (!viewport.clientWidth) return;
-  const w=(viewport.clientWidth-2)*zoom,h=(viewport.clientHeight-2)*zoom;
+  // Use the outer size so scrollbars appearing at higher zoom do not shift the plot.
+  const w=(viewport.offsetWidth-2)*zoom,h=(viewport.offsetHeight-2)*zoom;
+  const pad=18*zoom;
   viewport.classList.toggle('zoomed',zoom>1);
   map.replaceChildren();
   map.setAttribute('width',w);
@@ -141,7 +145,7 @@ function draw() {
   $('#minus').disabled=zoom===1;
   $('#plus').disabled=zoom===5;
   const norm=(v,[lo,hi])=>lo===hi ? 0.5 : (v-lo)/(hi-lo);
-  const coords=visible.map(r=>({r,x:18+norm(r.x,bounds[0])*(w-36),y:18+(1-norm(r.y,bounds[1]))*(h-36)}));
+  const coords=visible.map(r=>({r,x:pad+norm(r.x,bounds[0])*(w-2*pad),y:pad+(1-norm(r.y,bounds[1]))*(h-2*pad)}));
   // Skip labels that would cover points or other labels, never move a point.
   const boxes=coords.map(({x,y})=>[x-8,y-8,x+8,y+8]);
   const labelled=new Set();
@@ -175,11 +179,37 @@ viewport.onpointerdown=e=>{
 };
 viewport.onpointermove=e=>{if(drag)viewport.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY);};
 viewport.onlostpointercapture=()=>{drag=null;viewport.classList.remove('dragging');};
-function magnify(n){zoom=n;draw();center();}
+// Scroll offsets are rounded by some browsers. Reuse the unrounded anchor
+// until the cursor moves or the viewport is panned.
+function magnify(n, pointer) {
+  const previous=zoom;
+  zoom=n<=1.000001?1:n>=4.999999?5:n;
+  if(zoom===previous)return;
+  draw();
+  if(!pointer){center();return;}
+  const left=pointer.u*zoom-pointer.x,top=pointer.v*zoom-pointer.y;
+  viewport.scrollTo(left,top);
+  anchor={...pointer,left:viewport.scrollLeft,top:viewport.scrollTop};
+  if(zoom===1||Math.abs(left-anchor.left)>1||Math.abs(top-anchor.top)>1)anchor=null;
+}
+viewport.addEventListener('wheel',event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||!event.deltaY||drag)return;
+  if(zoom===1 && event.deltaY>0)return; // Let the page scroll below the map.
+  event.preventDefault();
+  const rect=viewport.getBoundingClientRect();
+  const x=event.clientX-rect.left,y=event.clientY-rect.top;
+  const left=viewport.scrollLeft,top=viewport.scrollTop;
+  if(!anchor||anchor.x!==x||anchor.y!==y||anchor.left!==left||anchor.top!==top){
+    anchor={x,y,u:(left+x)/zoom,v:(top+y)/zoom};
+  }
+  const unit=event.deltaMode===1?32:event.deltaMode===2?viewport.clientHeight:1;
+  const delta=Math.max(-240,Math.min(240,event.deltaY*unit));
+  magnify(zoom*Math.exp(-delta*0.0025),anchor);
+},{passive:false});
 $('#plus').onclick=()=>magnify(zoom+1);
 $('#minus').onclick=()=>magnify(zoom-1);
 $('#reset').onclick=changeCategory;
-new ResizeObserver(()=>{if(points){draw();center();}}).observe(viewport);
+new ResizeObserver(()=>{if(points){draw();center();}}).observe(viewport,{box:'border-box'});
 $('#png').onclick=async()=>{
   const canvas=document.createElement('canvas');
   const w=map.width.baseVal.value,h=map.height.baseVal.value;
