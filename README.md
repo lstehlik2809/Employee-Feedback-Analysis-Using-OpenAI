@@ -13,6 +13,12 @@ To address these limitations, I experimented with another approach that includes
 5. Interactive exploration of specific topics clustered by their semantic similarity based on their respective embeddings and visualized with the help of t-SNE dimensionality reduction technique.
 6. Creating a filterable table with identified topics and all original and extracted information that may be useful for further exploration of the feedback and for checking the precision of the topic identification.
 
-I had to experiment a bit with the prompts and include some data-munging inter-steps to get useful outputs, however, it now works relatively smoothly and provides pretty good results. To test the plausibility of this approach, I tried it on publicly available feedback from more than 300 current and former employees of an unnamed company published on Glassdoor and shared on [Kaggle](https://www.kaggle.com/datasets/davidgauthier/glassdoor-job-reviews/code). You can check the results of the analysis yourself in [this simple dashboard](https://aanalytics.shinyapps.io/employeeFeedback/).
+I had to experiment a bit with the prompts and include some data-munging inter-steps to get useful outputs, however, it now works relatively smoothly and provides pretty good results. To test the plausibility of this approach, I tried it on publicly available feedback from more than 300 current and former employees of an unnamed company published on Glassdoor and shared on [Kaggle](https://www.kaggle.com/datasets/davidgauthier/glassdoor-job-reviews/code). You can check the results of the analysis yourself in [this simple dashboard](https://lstehlik2809.github.io/Employee-Feedback-Analysis-Using-OpenAI/).
 
 In my opinion, it works quite well and could represent a very time- and cost-effective way to gain useful insights from employee open-ended feedback at scale, with the caveat that one has to ensure the security of the processed data, for example, by using a local LLM.
+
+## Exploring the results
+
+The [dashboard](https://lstehlik2809.github.io/Employee-Feedback-Analysis-Using-OpenAI/) shows 902 topic mentions in 26 categories. Sort by count or share, select a category to explore the topic map and check the excerpts against the full comments. See the [original post](https://blog-about-people-analytics.netlify.app/posts/2023-04-28-employee-feedback-analysis-using-openai/) for the method.
+
+To run it locally, open `docs/index.html` in a browser with the other files in the same folder. It uses the original public demo results and precomputed t-SNE coordinates. No server, API key or new analysis is required.

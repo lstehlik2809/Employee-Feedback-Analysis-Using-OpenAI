@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee feedback · Luděk Stehlík</title>
+  <meta name="description" content="Explore 902 topic mentions in public Glassdoor feedback. Compare sentiment across categories and read the comments behind each topic.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true" fill="#08786c">
+      <circle cx="4" cy="21" r="3"/><circle cx="12" cy="12" r="4"/><circle cx="11" cy="27" r="2"/><circle cx="20" cy="21" r="5"/><circle cx="23" cy="5" r="3"/><circle cx="31" cy="14" r="3" fill="#c65327"/>
+    </svg>
+    <span>People Analytics</span><span class="by">Luděk Stehlík</span>
+  </div>
+  <nav><button id="help">How to read it</button><a href="https://blog-about-people-analytics.netlify.app/posts/2023-04-28-employee-feedback-analysis-using-openai/" target="_blank" rel="noopener">Read the post ↗</a></nav>
+</header>
+<main>
+  <h1>What do employees talk about?</h1>
+  <p class="lead">Explore <strong>902 topic mentions across 26 categories</strong> in Glassdoor reviews of one company. A comment can cover several topics.</p>
+  <p id="error" role="alert">Keep data.js, app.js and style.css beside index.html and enable JavaScript to explore the feedback.</p>
+  <div id="app" hidden>
+    <div class="tabs" role="group" aria-label="View">
+      <button data-view="overview" aria-pressed="true">Sentiment &amp; topics</button>
+      <button data-view="comments" aria-pressed="false">Feedback table</button>
+      <div id="key" class="row"></div>
+    </div>
+    <div id="overview">
+      <section aria-labelledby="rankTitle">
+        <h2 id="rankTitle">Mentions by category</h2>
+        <label class="row control">Sort by
+          <select id="sort">
+            <option value="total">Total mentions</option>
+            <option value="Negative.count">Negative mentions</option>
+            <option value="Positive.count">Positive mentions</option>
+            <option value="Negative.share">Negative share</option>
+            <option value="Positive.share">Positive share</option>
+          </select>
+        </label>
+        <div class="rank axis"><span>Select a category</span><span class="scale"><span>0</span><span>60</span><span>120</span><span>180</span></span><span id="metric">Total</span></div>
+        <div id="bars"></div>
+        <p id="orderNote"></p>
+      </section>
+      <section id="explore" aria-labelledby="mapTitle">
+        <div class="row"><h2 id="mapTitle">Topic map</h2><button id="read">View feedback →</button></div>
+        <label class="row control">Category <select id="category"></select></label>
+        <div class="row" id="breakdown" role="group" aria-label="Filter map by sentiment"></div>
+        <div class="row tools"><span id="shown"></span><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button><button id="png">Save PNG</button></div>
+        <div id="viewport" tabindex="0" aria-label="Topic map. Use the arrow buttons below to browse every mention.">
+          <svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Topic mentions by semantic similarity"></svg>
+        </div>
+        <aside>
+          <div class="row"><b id="topic"></b><span id="sentiment"></span>
+            <div class="row pager"><button id="back" aria-label="Previous mention">‹</button><span id="position"></span><button id="next" aria-label="Next mention">›</button></div>
+          </div>
+          <blockquote id="quote"></blockquote>
+          <details id="whole"><summary>Full comment</summary><p></p></details>
+        </aside>
+        <p>Nearby dots suggest similar topics. Select a dot to read the excerpt. Zoom in and drag to explore crowded areas.</p>
+      </section>
+    </div>
+    <section id="comments" hidden aria-label="Feedback table">
+      <div class="row toolbar">
+        <input id="search" type="search" placeholder="Search all columns" aria-label="Search all columns">
+        <button id="clear">Clear filters</button>
+        <label class="row">Rows <select id="limit"><option>5</option><option selected>10</option><option>25</option><option>50</option><option>100</option></select></label>
+        <span id="selected"></span><button id="uncheck">Clear selection</button><button id="copy">Copy rows</button>
+      </div>
+      <div id="filters"></div>
+      <div class="row pages"><span id="count" aria-live="polite"></span><button id="prev">Previous</button><button id="forward">Next</button></div>
+      <table><thead><tr id="head"></tr></thead><tbody></tbody></table>
+      <div class="row pages"><span id="message" role="status"></span><button id="prev2">Previous</button><button id="forward2">Next</button></div>
+    </section>
+  </div>
+</main>
+<footer><span>Source · <a href="https://www.kaggle.com/datasets/davidgauthier/glassdoor-job-reviews/code">Glassdoor reviews via Kaggle</a> · 2023 analysis using GPT and OpenAI embeddings</span>
+<div class="row"><a href="https://www.linkedin.com/in/ludekstehlik/">LinkedIn</a><a href="https://github.com/lstehlik2809/Employee-Feedback-Analysis-Using-OpenAI">GitHub</a><a href="https://blog-about-people-analytics.netlify.app/">Blog</a></div></footer>
+<dialog aria-labelledby="guide">
+  <form method="dialog" class="row"><h2 id="guide">How to read it</h2><button>Close ×</button></form>
+  <p><b>Count mentions.</b> GPT identified topics and assigned sentiment to each one. The same comment may praise one thing and criticize another. These public reviews are a self-selected sample. Labels can be wrong, so check the original text.</p>
+  <p><b>Compare categories.</b> Each bar shows counts, even when sorted by share. A share uses all mentions in that category as its denominator. One mention can account for 100% in a small category.</p>
+  <p><b>Explore a topic.</b> The map uses t-SNE coordinates from the original analysis. The axes have no units. Avoid interpreting distances between faraway groups. Some mentions share a position. Use the arrows to read each one, or select a sentiment to narrow the map. Click to keep a mention selected. Reset restores the full map.</p>
+  <p><b>Check the evidence.</b> View feedback opens the table for the current map. The table tab keeps its own filters. Select rows across pages to copy them, or copy all filtered rows when none are selected.</p>
+</dialog>
+</body>
+</html>
