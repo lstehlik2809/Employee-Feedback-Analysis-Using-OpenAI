@@ -163,12 +163,12 @@ function draw() {
       if(a<2||a+width>w-2||b<10||b>h-10)continue;
       if(boxes.some(([l,t,right,bottom])=>a-2<right&&a+width+2>l&&b-9<bottom&&b+9>t))continue;
       boxes.push([a-2,b-9,a+width+2,b+9]);
-      svg('text',g,{x:a,y:b+4,fill:({Negative:'#ab382d',Positive:'#066b60',Mixed:'#855800',Neutral:'#495c75'})[r.sentiment],'font-family':'Arial','font-size':12,'font-weight':'bold'},r.topic);
+      svg('text',g,{x:a,y:b+4,fill:({Negative:'#ad491c',Positive:'#006d59',Mixed:'#855800',Neutral:'#587187'})[r.sentiment],'font-family':'Arial','font-size':12,'font-weight':'bold'},r.topic);
       labelled.add(r.topic);
       break;
     }
   }
-  svg('circle',map,{id:'ring',r:8,stroke:'#172e36',fill:'none','stroke-width':2,'pointer-events':'none'});
+  svg('circle',map,{id:'ring',r:8,stroke:'#182f3b',fill:'none','stroke-width':2,'pointer-events':'none'});
   selectPoint(chosen);
 }
 viewport.onpointerdown=e=>{
@@ -218,12 +218,12 @@ $('#png').onclick=async()=>{
   const ctx=canvas.getContext('2d');
   ctx.scale(2,2);
   ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#172e36';ctx.font='bold 17px Arial';
+  ctx.fillStyle='#182f3b';ctx.font='bold 17px Arial';
   ctx.fillText(category.value,12,25,canvas.width/2-24);
   ctx.font='14px Arial';
   tones.forEach((t,i)=>{
     ctx.fillStyle=colors[t];ctx.fillRect(12+i*126,42,10,10);
-    ctx.fillStyle='#172e36';ctx.fillText(t+' '+visible.filter(r=>r.sentiment===t).length,28+i*126,52);
+    ctx.fillStyle='#182f3b';ctx.fillText(t+' '+visible.filter(r=>r.sentiment===t).length,28+i*126,52);
   });
   const image=new Image();
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(map));
